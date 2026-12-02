@@ -18,7 +18,7 @@ class ProfileCreate(BaseModel):
     postal_code: Optional[str] = None
     country_code: str
     
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="allow")
     
     @field_validator("country_code")
     @classmethod
@@ -40,7 +40,7 @@ class ProfileUpdate(BaseModel):
     postal_code: Optional[str] = None
     country_code: Optional[str] = None
     
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="allow")
     
     @field_validator("country_code")
     @classmethod

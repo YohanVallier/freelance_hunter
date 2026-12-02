@@ -49,9 +49,26 @@ class ProfileRepository:
         Raises:
             SensitiveDataError: Se o payload contiver dados sensíveis
         """
-        validate_contact_payload(profile_data.model_dump())
-        
-        profile = Profile(**profile_data.model_dump())
+        # Incluir campos extras no payload para validação
+        payload = profile_data.model_dump()
+        validate_contact_payload(payload)
+
+        # Rejeitar campos desconhecidos que não sejam sensíveis
+        allowed_fields = {
+            "full_name",
+            "email",
+            "phone",
+            "city",
+            "region",
+            "postal_code",
+            "country_code",
+        }
+        unknown = set(payload.keys()) - allowed_fields
+        if unknown:
+            # Já sabemos que não há campos sensíveis (validação acima), então são desconhecidos
+            raise ValueError(f"Campos desconhecidos não permitidos: {', '.join(sorted(unknown))}")
+
+        profile = Profile(**{k: v for k, v in payload.items() if k in allowed_fields})
         self.session.add(profile)
         self.session.commit()
         self.session.refresh(profile)
@@ -91,10 +108,32 @@ class ProfileRepository:
             return None
         
         update_data = profile_data.model_dump(exclude_unset=True)
-        validate_contact_payload(update_data)
-        
+
+        # Construir payload para validação que contenha country_code efetivo
+        if "country_code" not in update_data:
+            update_data_with_country = {**update_data, "country_code": profile.country_code}
+        else:
+            update_data_with_country = update_data
+
+        validate_contact_payload(update_data_with_country)
+
+        allowed_fields = {
+            "full_name",
+            "email",
+            "phone",
+            "city",
+            "region",
+            "postal_code",
+            "country_code",
+        }
+        unknown = set(update_data.keys()) - allowed_fields
+        if unknown:
+            raise ValueError(f"Campos desconhecidos não permitidos: {', '.join(sorted(unknown))}")
+
+        # Persistir apenas campos permitidos
         for key, value in update_data.items():
-            setattr(profile, key, value)
+            if key in allowed_fields:
+                setattr(profile, key, value)
         
         self.session.commit()
         self.session.refresh(profile)
