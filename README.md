@@ -114,7 +114,7 @@ Este repositório é ferramenta pessoal e não é usado como serviço. O que dá
 ## Contato
 
 - E-mail: yohanvallier01@gmail.com
-- LinkedIn: https://www.linkedin.com/in/yohan-vallier-895a342b7
+- LinkedIn: https://www.linkedin.com/in/yohan-vallier
 - Site: https://yohanvallier.github.io/VALLIERFLUX/
 
 O repositório não tem arquivo de licença aberta: o código não é para reuso sem autorização.
